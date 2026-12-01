@@ -105,7 +105,7 @@ app.MapGet("/blog/{draft}", (string draft) => {
 });
 #endif
 
-app.MapGet("/vn/{book:regex(^[A-Za-z]{{1,100}}$)}", (string book, HttpContext context) => {
+app.MapGet("/vn/{book:regex(^[A-Za-z0-9]{{1,100}}$)}", (string book, HttpContext context) => {
 	if (!visualPulps.TryGetValue(book, out VisualNovel pulp)) {
 #if DEBUG
 		try {
@@ -131,7 +131,7 @@ app.MapGet("/vn/{book:regex(^[A-Za-z]{{1,100}}$)}", (string book, HttpContext co
 	return Helpers.HtmlResult(html);
 });
 
-app.MapGet("/vn/{book:regex(^[A-Za-z]{{1,100}}$)}/images/{image:regex(^[a-z0-9-]{{1,100}}\\.(webp)|(avif)$)}", async (string book, string image, HttpContext context) => {
+app.MapGet("/vn/{book:regex(^[A-Za-z0-9]{{1,100}}$)}/images/{image:regex(^[a-z0-9-]{{1,100}}\\.(webp)|(avif)$)}", async (string book, string image, HttpContext context) => {
 	string? dirName = null;
 #if DEBUG
 	if (upcomings.FirstOrDefault(m => m.Repo.Substring(m.Repo.LastIndexOf('/') + 1) == book) != null) {
