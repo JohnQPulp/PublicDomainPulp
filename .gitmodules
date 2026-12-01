@@ -124,3 +124,6 @@
 [submodule "VisualPulps/TheCountOfMonteCristo"]
 	path = VisualPulps/TheCountOfMonteCristo
 	url = https://github.com/JohnQPulp/TheCountOfMonteCristo
+[submodule "VisualPulps/CupOfGoldV2"]
+	path = VisualPulps/CupOfGoldV2
+	url = https://github.com/JohnQPulp/CupOfGoldV2
