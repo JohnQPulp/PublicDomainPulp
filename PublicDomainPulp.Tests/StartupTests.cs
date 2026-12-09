@@ -63,7 +63,7 @@ public class StartupTests {
 
 	[TestMethod]
 	[DataRow("/assets/favicon.ico", "image/x-icon", false)]
-	[DataRow("/assets/icon-192.png", "image/png", false)]
+	[DataRow("/assets/icon-170.png", "image/png", false)]
 	[DataRow("/assets/NotoSerif-Variable-Pulp.woff2", "font/woff2", false)]
 	[DataRow("/assets/NotoSerif-Italic-Variable-Pulp.woff2", "font/woff2", false)]
 	[DataRow("/assets/preview.avif", "image/avif", false)]
@@ -75,7 +75,7 @@ public class StartupTests {
 	}
 
 	[TestMethod]
-	[DataRow("/assets/icon-192.ico")]
+	[DataRow("/assets/icon-170.ico")]
 	[DataRow("/assets/favicon.png")]
 	public async Task Assets_404(string path) {
 		HttpResponseMessage res = await TestApp.Client.GetAsync(path);

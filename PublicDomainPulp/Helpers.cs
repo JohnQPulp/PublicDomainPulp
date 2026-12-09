@@ -322,7 +322,7 @@ internal static class Helpers {
 			sb.Append($"<base href='{baseHref}'>");
 		}
 		sb.Append("<link rel='icon' type='image/x-icon' href='/assets/favicon.ico'>");
-		sb.Append("<link rel='icon' type='image/png' href='/assets/icon-192.png' sizes='192x192'>");
+		sb.Append("<link rel='icon' type='image/png' href='/assets/icon-170.png' sizes='170x170'>");
 		sb.Append("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
 		foreach (string style in styles) {
 			sb.Append("<style>");
