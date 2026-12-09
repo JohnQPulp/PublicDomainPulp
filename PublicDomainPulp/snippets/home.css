@@ -61,29 +61,20 @@ header > div > a {
   aspect-ratio: 1346 / 637;
   color: transparent;
 }
-.authors-banner-left, .authors-banner-right {
-  height: 100%;
+.banner-left, .banner-right {
   background-size: auto 100%;
   flex-grow: 1;
   background-repeat: no-repeat;
+  background-position: center;
+  min-width: 550px;
 }
-.authors-banner-left {
-  background-position: right center;
+.banner-left {
+  height: 95%;
+  background-image: url('/assets/banner-left.avif');
 }
-.authors-banner-right {
-  background-position: left center;
-}
-.authors-banner-left.ned {
-  background-image: url('/assets/authors-left.webp');
-}
-.authors-banner-left.ed {
-  background-image: url('/assets/authors-left-abased.webp');
-}
-.authors-banner-right.ned {
-  background-image: url('/assets/authors-right.webp');
-}
-.authors-banner-right.ed {
-  background-image: url('/assets/authors-right-abased.webp');
+.banner-right {
+  height: 100%;
+  background-image: url('/assets/banner-right.avif');
 }
 #logo-wrapper:hover {
   border: 3px solid black;
