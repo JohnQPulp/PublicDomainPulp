@@ -63,7 +63,8 @@ app.UseStaticFiles(new StaticFileOptions
 
 Helpers.MapPage(app, "/", Helpers.BuildCatalogPage(visualPulps), TimeSpan.FromHours(1));
 Helpers.MapPage(app, "/badalog", Helpers.BuildCatalogPage(visualPulps, true), TimeSpan.FromHours(1));
-Helpers.MapPage(app, "/about", Helpers.BuildAboutPage(baseDirectory), TimeSpan.FromDays(1));
+
+Helpers.AddAboutPageVisualNovel(baseDirectory, visualPulps);
 
 byte[] notFoundHtml = Helpers.BuildContentPage("<h2 class='center'>404 Not Found</h2>", "404 Not Found");
 
@@ -105,7 +106,8 @@ app.MapGet("/vn/{book:regex(^[A-Za-z0-9]{{1,100}}$)}/images/{image:regex(^[a-z0-
 	}
 	if (dirName != null) {
 		string path = $"/vn/{dirName}/images/{image}";
-		string imagePath = Path.Combine(baseDirectory, "VisualPulps", dirName, "images", image);
+		string parentDir = dirName == "about" ? "PublicDomainPulp" : "VisualPulps";
+		string imagePath = Path.Combine(baseDirectory, parentDir, dirName, "images", image);
 
 		try {
 			context.Response.StatusCode = 200;

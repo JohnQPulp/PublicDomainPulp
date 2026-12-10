@@ -12,8 +12,8 @@ public readonly record struct VisualNovel(string DirName, Metadata Metadata, byt
 internal static class Helpers {
 	private static readonly string HeaderHtml = ReadResource("snippets.header.html");
 	private static readonly string FooterHtml = ReadResource("snippets.footer.html");
-	private static readonly string AboutHtml = ReadResource("snippets.about.html");
-	private static readonly string VNBodyHtml = ReadResource("snippets.vn-body.html");
+	private static readonly string VNControlsHtml = ReadResource("snippets.vn-controls.html");
+	private static readonly string VNMenuHtml = ReadResource("snippets.vn-menu.html");
 	private static readonly string HomeCss = ReadResource("snippets.home.css");
 	private static readonly string VNCss = ReadResource("snippets.vn.css");
 	private static readonly string VNJs = ReadResource("snippets.vn.js");
@@ -71,8 +71,13 @@ internal static class Helpers {
 		return GetPageBytes(sb);
 	}
 
-	public static byte[] BuildAboutPage(string baseDirectory) {
-		return BuildContentPage(AboutHtml, "About Public Domain Pulp");
+	public static void AddAboutPageVisualNovel(string baseDirectory, Dictionary<string, VisualNovel> visualNovels) {
+		string name = "about";
+		string aboutDir = Path.Combine(baseDirectory, "PublicDomainPulp", name);
+		string metadataJson = File.ReadAllText(Path.Combine(aboutDir, "metadata.json"));
+		Metadata metadata = Metadata.Parse(metadataJson);
+		byte[] bytes = BuildVisualNovel(name, aboutDir, metadata);
+		visualNovels.Add(name, new(name, metadata, bytes, Compress(bytes)));
 	}
 
 	public static byte[] BuildCatalogPage(Dictionary<string, VisualNovel> visualNovels, bool badalog = false) {
@@ -164,17 +169,25 @@ internal static class Helpers {
 		sb.Append(HeaderHtml);
 		sb.Append($"<script>window['bookId'] = '{name}';</script>");
 		sb.Append("<div id='vn-header' class='smargin'><p><b>To Go Back:</b><br>Click/tap left half of VN<br><span class='nopp'>OR<br>Left arrow key<br>OR<br>Shift+scroll (up)</span></p>");
-		sb.Append($"<div id='vn-header-mid'><h1><i>{metadata.ShortTitle}: The Visual&nbsp;Novel</i></h1><h4>{metadata.Author} • {metadata.Year} • {metadata.Words:N0} Words</h4><h4><a href='{metadata.Repo}'>Github</a>");
-		sb.Append($" • {BookTag.CreateBookLink(metadata.ShortTitle, false, "Goodreads")}");
-		sb.Append($" • <a href='{metadata.Wikipedia}'>Wikipedia</a>");
-		sb.Append($"</h4><small>(This visual novel's text is unmodified from its original <a href='{metadata.Source}'>{metadata.SourceName} .epub source</a>.)</small></div>");
+		sb.Append($"<div id='vn-header-mid'><h1><i>{metadata.ShortTitle}: The Visual&nbsp;Novel</i></h1>");
+		sb.Append($"<h4>{metadata.Author} • {metadata.Year} • {metadata.Words:N0} Words</h4>");
+		if (!metadata.NonStandardSource) {
+			sb.Append($"<h4><a href='{metadata.Repo}'>Github</a>");
+			sb.Append($" • {BookTag.CreateBookLink(metadata.ShortTitle, false, "Goodreads")}");
+			sb.Append($" • <a href='{metadata.Wikipedia}'>Wikipedia</a>");
+			sb.Append($"</h4><small>(This visual novel's text is unmodified from its original <a href='{metadata.Source}'>{metadata.SourceName} .epub source</a>.)</small>");
+		}
+		sb.Append("</div>");
 		sb.Append("<p><b>To Advance:</b><br>Click/tap right half of VN<br><span class='nopp'>OR<br>Right arrow key<br>OR<br>Shift+scroll (down)</span></p></div>");
 		sb.Append("<main>");
-		List<string> editorLinks = new();
-		foreach (Match match in Regex.Matches(pulpText, @"<book>(.*?)(\|.*?)?</book>")) {
-			editorLinks.Add(BookTag.CreateBookLink(match.Groups[1].Value, true));
+		if (!metadata.NonStandardSource) {
+			List<string> editorLinks = new();
+			foreach (Match match in Regex.Matches(pulpText, @"<book>(.*?)(\|.*?)?</book>")) {
+				editorLinks.Add(BookTag.CreateBookLink(match.Groups[1].Value, true));
+			}
+			sb.Append(VNMenuHtml.Replace("<!--LINKS2-->", string.Join("</li><li>", BookTag.GetAuthorLinks(metadata.Author))).Replace("<!--LINKS-->", string.Join("</li><li>", editorLinks)));
 		}
-		sb.Append(VNBodyHtml.Replace("<!--LINKS2-->", string.Join("</li><li>", BookTag.GetAuthorLinks(metadata.Author))).Replace("<!--LINKS-->", string.Join("</li><li>", editorLinks)));
+		sb.Append(VNControlsHtml);
 		sb.Append("<div id='appwrapper'>");
 		sb.Append(Compiler.BuildHtml(rawText, pulpText, out Dictionary<string, ImageMetadata> files, metadata.ImageExtension));
 		sb.Append("</div>");

@@ -12,8 +12,8 @@ public class StartupTests {
 	[DataRow("/", 60 * 60)]
 	[DataRow("/badalog", 60 * 60)]
 	[DataRow("/Badalog", 60 * 60)]
-	[DataRow("/about", 60 * 60 * 24)]
-	[DataRow("/About", 60 * 60 * 24)]
+	[DataRow("/vn/about", 60 * 60 * 24 * 7)]
+	[DataRow("/vn/About", 60 * 60 * 24 * 7)]
 	public async Task HomePages_200(string page, int cacheSeconds) {
 		HttpResponseMessage res = await TestApp.Client.GetAsync(page);
 		res.EnsureSuccessStatusCode();
@@ -157,6 +157,18 @@ public class StartupTests {
 	}
 
 	[TestMethod]
+	public async Task VN_About_Image_200() {
+		HttpResponseMessage res = await TestApp.Client.GetAsync("/vn/about/images/b-title.avif");
+		res.EnsureSuccessStatusCode();
+		res.AssertContentType("image/avif", false);
+		res.AssertCacheControl($"public, max-age={60 * 60 * 24 * 30}, immutable");
+
+		byte[] bytes =  await res.Content.ReadAsByteArrayAsync();
+		byte[] expected = "avif"u8.ToArray();
+		CollectionAssert.AreEquivalent(expected, bytes.AsSpan(8, 4).ToArray());
+	}
+
+	[TestMethod]
 	[DataRow("b-foo.webp")]
 	[DataRow("o-foo.webp")]
 	[DataRow("c-foo.webp")]
@@ -169,7 +181,7 @@ public class StartupTests {
 
 	[TestMethod]
 	public async Task Pages_Links_200() {
-		List<string> pages = ["/", "/about", "/badalog"];
+		List<string> pages = ["/", "/vn/about", "/badalog"];
 
 		int imageCount = 0;
 		foreach (string page in pages) {
