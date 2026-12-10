@@ -168,9 +168,19 @@ hr {
 .right {
   margin-left: auto;
 }
+#sitter {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 60px;
+}
+#sitter > img {
+  width: 100%;
+  max-width: 400px;
+}
 #footer {
   margin-bottom: 1em;
-  margin-top: 20px;
+  margin-top: 0;
   padding: 12px 10px;
   text-align: center;
   gap: 8px 0;
