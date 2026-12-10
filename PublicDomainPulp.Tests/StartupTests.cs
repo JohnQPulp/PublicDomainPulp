@@ -10,6 +10,8 @@ namespace Pulp.PublicDomainPulp.Tests;
 public class StartupTests {
 	[TestMethod]
 	[DataRow("/", 60 * 60)]
+	[DataRow("/badalog", 60 * 60)]
+	[DataRow("/Badalog", 60 * 60)]
 	[DataRow("/about", 60 * 60 * 24)]
 	[DataRow("/About", 60 * 60 * 24)]
 	[DataRow("/contact", 60 * 60 * 24)]

@@ -75,6 +75,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 Helpers.MapPage(app, "/", Helpers.BuildCatalogPage(visualPulps), TimeSpan.FromHours(1));
+Helpers.MapPage(app, "/badalog", Helpers.BuildCatalogPage(visualPulps, true), TimeSpan.FromHours(1));
 Helpers.MapPage(app, "/about", Helpers.BuildAboutPage(baseDirectory), TimeSpan.FromDays(1));
 Helpers.MapPage(app, "/contact", Helpers.BuildContactPage(baseDirectory), TimeSpan.FromDays(1));
 Helpers.MapPage(app, "/blog", Helpers.BuildBlogsPage(baseDirectory, blogPages), TimeSpan.FromHours(1));
