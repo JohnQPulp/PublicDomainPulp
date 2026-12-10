@@ -61,18 +61,6 @@ app.UseStaticFiles(new StaticFileOptions
 	}
 });
 
-app.UseStaticFiles(new StaticFileOptions
-{
-	FileProvider = new PhysicalFileProvider(Path.Combine(baseDirectory, "CreativeCommonsContent", "images")),
-	RequestPath = "/images",
-	OnPrepareResponse = ctx => {
-		HttpResponse res = ctx.Context.Response;
-		res.Headers.Remove(HeaderNames.ETag);
-		res.Headers.Remove(HeaderNames.LastModified);
-		Helpers.AppendCacheControl(ctx.Context, TimeSpan.FromDays(30));
-	}
-});
-
 Helpers.MapPage(app, "/", Helpers.BuildCatalogPage(visualPulps), TimeSpan.FromHours(1));
 Helpers.MapPage(app, "/badalog", Helpers.BuildCatalogPage(visualPulps, true), TimeSpan.FromHours(1));
 Helpers.MapPage(app, "/about", Helpers.BuildAboutPage(baseDirectory), TimeSpan.FromDays(1));

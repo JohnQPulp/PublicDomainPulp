@@ -72,7 +72,6 @@ internal static class Helpers {
 	}
 
 	public static byte[] BuildAboutPage(string baseDirectory) {
-		string path = Path.Combine(baseDirectory, "CreativeCommonsContent", "about.html");
 		return BuildContentPage(AboutHtml, "About Public Domain Pulp");
 	}
 
