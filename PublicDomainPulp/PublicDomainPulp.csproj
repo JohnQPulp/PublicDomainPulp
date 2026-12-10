@@ -12,6 +12,7 @@
     <EmbeddedResource Include="snippets\vn-body.html" />
     <EmbeddedResource Include="snippets\header.html" />
     <EmbeddedResource Include="snippets\footer.html" />
+    <EmbeddedResource Include="snippets\about.html" />
     <EmbeddedResource Include="snippets\home.css" />
     <EmbeddedResource Include="snippets\vn.css" />
     <EmbeddedResource Include="snippets\vn.js" />

@@ -9,13 +9,10 @@ namespace Pulp.PublicDomainPulp;
 
 public readonly record struct VisualNovel(string DirName, Metadata Metadata, byte[] Html, byte[] BrotliHtml);
 
-public readonly record struct BlogPage(string Title, DateOnly Date, byte[] Html, byte[] BrotliHtml);
-
-public readonly record struct ExternalBlog(string Title, string Url, DateOnly Date);
-
 internal static class Helpers {
 	private static readonly string HeaderHtml = ReadResource("snippets.header.html");
 	private static readonly string FooterHtml = ReadResource("snippets.footer.html");
+	private static readonly string AboutHtml = ReadResource("snippets.about.html");
 	private static readonly string VNBodyHtml = ReadResource("snippets.vn-body.html");
 	private static readonly string HomeCss = ReadResource("snippets.home.css");
 	private static readonly string VNCss = ReadResource("snippets.vn.css");
@@ -74,26 +71,9 @@ internal static class Helpers {
 		return GetPageBytes(sb);
 	}
 
-	internal static byte[] BuildBlogPage(string html, string title) {
-		StringBuilder sb = BuildHead(title, [HomeCss], []);
-		sb.Append(HeaderHtml);
-		sb.Append("<div id='content' class='blogwrapper'>");
-		sb.Append("<div id='b-left' class='svisible ed'></div>");
-		sb.Append("<div id='b-left' class='svisible ned'></div>");
-		sb.Append("<div id='blog'>");
-		sb.Append(html);
-		sb.Append("</div>");
-		sb.Append("<div id='b-right' class='svisible ed'></div>");
-		sb.Append("<div id='b-right' class='svisible ned'></div>");
-		sb.Append("</div>");
-		sb.Append(FooterHtml);
-		return GetPageBytes(sb);
-	}
-
 	public static byte[] BuildAboutPage(string baseDirectory) {
 		string path = Path.Combine(baseDirectory, "CreativeCommonsContent", "about.html");
-		string html = BookTag.FormatText(File.ReadAllText(path));
-		return BuildBlogPage(html, "About Public Domain Pulp");
+		return BuildContentPage(AboutHtml, "About Public Domain Pulp");
 	}
 
 	public static byte[] BuildCatalogPage(Dictionary<string, VisualNovel> visualNovels, bool badalog = false) {
@@ -143,79 +123,6 @@ internal static class Helpers {
 		return BuildContentPage(html.ToString(), "Visual Novel Catalog");
 	}
 
-	public static byte[] BuildUpcomingsPage(string baseDirectory, List<Metadata> upcomings) {
-		StringBuilder sb = new();
-		upcomings.Sort((a, b) => a.Title.CompareTo(b.Title, StringComparison.Ordinal));
-		foreach (Metadata upcoming in upcomings) {
-			if (upcoming.PulpDate == null) {
-				sb.Append("<div class='upcomingtitle'>");
-				sb.Append($"<h4 class='center'><a href='{upcoming.Repo}'>Github</a> • <a href='{upcoming.Source}'>{upcoming.SourceName}</a></h4>");
-				sb.Append($"<h2 class='center'>{upcoming.Title}</h2>");
-				sb.Append($"<h4 class='center'>{upcoming.Author} • {upcoming.Year} • {upcoming.Words:0,\\k} Words</h4>");
-				sb.Append("</div>");
-			}
-		}
-		sb.Append("</table>");
-
-		string path = Path.Combine(baseDirectory, "CreativeCommonsContent", "upcomings.html");
-		string html = BookTag.FormatText(File.ReadAllText(path)).Replace("<!--UPCOMINGS-->", sb.ToString());
-		return BuildBlogPage(html, "Upcoming Visual Novels");
-	}
-
-	public static byte[] BuildBlogsPage(string baseDirectory, Dictionary<string, BlogPage> blogPages) {
-		string externalJson = File.ReadAllText(Path.Combine(baseDirectory, "CreativeCommonsContent", "blog", "external.json"));
-		List<ExternalBlog> externalBlogs = JsonSerializer.Deserialize<List<ExternalBlog>>(externalJson, new JsonSerializerOptions { AllowTrailingCommas = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
-		externalBlogs.Sort((a, b) => b.Date.CompareTo(a.Date));
-		int externalIndex = 0;
-
-		StringBuilder sb = new();
-		List<BlogPage> blogs = blogPages.Values.ToList();
-		blogs.Sort((a, b) => b.Date.CompareTo(a.Date));
-		foreach (BlogPage blog in blogs) {
-			while (externalIndex < externalBlogs.Count && externalBlogs[externalIndex].Date > blog.Date) {
-				ExternalBlog exBlog = externalBlogs[externalIndex];
-				sb.Append($"<div><h3 class='posttitle'><small class='upper'>{exBlog.Date.ToString("MMM dd, yyyy")}</small><br>{exBlog.Title}<br><small><small>External: <a href='{exBlog.Url}'>{exBlog.Url}</a></small></small></h3></div>");
-				externalIndex++;
-			}
-			sb.Append($"<div><h3 class='posttitle'><small class='upper'>{blog.Date.ToString("MMM dd, yyyy")}</small><br><a href='/blog/{blog.Date:yyyy-MM-dd}'>{blog.Title}</a></h3></div>");
-		}
-
-		string path = Path.Combine(baseDirectory, "CreativeCommonsContent", "blogs.html");
-		string html = BookTag.FormatText(File.ReadAllText(path)).Replace("<!--BLOGS-->", sb.ToString());
-		return BuildBlogPage(html, "Blog Posts");
-	}
-
-	public static byte[] BuildContactPage(string baseDirectory) {
-		string path = Path.Combine(baseDirectory, "CreativeCommonsContent", "contact.html");
-		string html = BookTag.FormatText(File.ReadAllText(path));
-		return BuildBlogPage(html, "Contacting John Q. Pulp");
-	}
-
-	public static Dictionary<string, BlogPage> BuildBlogPages(string baseDirectory) {
-		Dictionary<string, BlogPage> blogPages = new();
-
-		foreach (string file in Directory.GetFiles(Path.Combine(baseDirectory, "CreativeCommonsContent", "blog"), "*.html")) {
-			string name = Path.GetFileName(file);
-			Match match = Regex.Match(name, @"^((\d{4}-\d{2}-\d{2}) )?(.+)\.html$");
-			if (!match.Success) throw new Exception("Unexpected blog name.");
-
-			if (match.Groups[2].Value == "") continue;
-
-			string title = match.Groups[3].Value;
-			DateOnly date = DateOnly.Parse(match.Groups[2].Value);
-
-			StringBuilder sb = new();
-			sb.Append($"<h1 id='bloghead' class='center'>{title}</h1>");
-			sb.Append($"<h3 id='blogsubhead' class='center'><small class='upper'>{date.ToString("MMM dd, yyyy")}</small></h3>");
-			sb.Append(BookTag.FormatText(Regex.Replace(File.ReadAllText(file), @"<img (.*?)>", "<img loading='lazy' $1>")));
-			byte[] bytes = BuildBlogPage(sb.ToString(), title);
-
-			blogPages.Add(date.ToString("yyyy-MM-dd"), new(title, date, bytes, Compress(bytes)));
-		}
-
-		return blogPages;
-	}
-
 	public static (Dictionary<string, VisualNovel>, List<Metadata>) BuildVisualNovels(string baseDirectory) {
 		Dictionary<string, VisualNovel> visualPulps = new(StringComparer.OrdinalIgnoreCase);
 		List<Metadata> upcomings = new List<Metadata>();
@@ -261,7 +168,7 @@ internal static class Helpers {
 		sb.Append($"<div id='vn-header-mid'><h1><i>{metadata.ShortTitle}: The Visual&nbsp;Novel</i></h1><h4>{metadata.Author} • {metadata.Year} • {metadata.Words:N0} Words</h4><h4><a href='{metadata.Repo}'>Github</a>");
 		sb.Append($" • {BookTag.CreateBookLink(metadata.ShortTitle, false, "Goodreads")}");
 		sb.Append($" • <a href='{metadata.Wikipedia}'>Wikipedia</a>");
-		sb.Append($"</h4><small>(This visual novel's text is unmodified<a href='/blog/2026-02-13#text-lines'>*</a> from its original <a href='{metadata.Source}'>{metadata.SourceName} .epub source</a>.)</small></div>");
+		sb.Append($"</h4><small>(This visual novel's text is unmodified from its original <a href='{metadata.Source}'>{metadata.SourceName} .epub source</a>.)</small></div>");
 		sb.Append("<p><b>To Advance:</b><br>Click/tap right half of VN<br><span class='nopp'>OR<br>Right arrow key<br>OR<br>Shift+scroll (down)</span></p></div>");
 		sb.Append("<main>");
 		List<string> editorLinks = new();

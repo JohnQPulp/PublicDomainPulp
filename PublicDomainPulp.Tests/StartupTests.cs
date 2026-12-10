@@ -14,8 +14,6 @@ public class StartupTests {
 	[DataRow("/Badalog", 60 * 60)]
 	[DataRow("/about", 60 * 60 * 24)]
 	[DataRow("/About", 60 * 60 * 24)]
-	[DataRow("/contact", 60 * 60 * 24)]
-	[DataRow("/Contact", 60 * 60 * 24)]
 	public async Task HomePages_200(string page, int cacheSeconds) {
 		HttpResponseMessage res = await TestApp.Client.GetAsync(page);
 		res.EnsureSuccessStatusCode();
@@ -38,7 +36,6 @@ public class StartupTests {
 	[TestMethod]
 	[DataRow("/foo")]
 	[DataRow("/vn/foo")]
-	[DataRow("/blog/2025-12-31")]
 	public async Task BadPages_404(string page) {
 		HttpResponseMessage res = await TestApp.Client.GetAsync(page);
 		Assert.AreEqual(HttpStatusCode.NotFound, res.StatusCode);
@@ -156,15 +153,6 @@ public class StartupTests {
 	}
 
 	[TestMethod]
-	public async Task Blog_200() {
-		HttpResponseMessage res = await TestApp.Client.GetAsync("/blog/2026-01-01");
-		res.EnsureSuccessStatusCode();
-		res.AssertContentType("text/html", true);
-		await res.AssertHasTitle();
-		res.AssertCacheControl($"public, max-age={60 * 60 * 24 * 7}, immutable");
-	}
-
-	[TestMethod]
 	public async Task VN_Compresses() {
 		HttpRequestMessage request = new(
 			HttpMethod.Get,
@@ -215,21 +203,13 @@ public class StartupTests {
 
 	[TestMethod]
 	public async Task Pages_Links_200() {
-		List<string> pages = ["/", "/about", "/blog", "/upcoming", "/contact"];
-
-		HttpResponseMessage res = await TestApp.Client.GetAsync("/blog");
-		string html = await res.Content.ReadAsStringAsync();
-		MatchCollection matches = Regex.Matches(html, "<a href='(.*?)'>");
-		Assert.IsNotEmpty(matches);
-		foreach (Match match in Regex.Matches(html, "<a href='(.*?)'>")) {
-			pages.Add(match.Groups[1].Value);
-		}
+		List<string> pages = ["/", "/about", "/badalog"];
 
 		int imageCount = 0;
 		foreach (string page in pages) {
-			res = await TestApp.Client.GetAsync(page);
-			html = await res.Content.ReadAsStringAsync();
-			matches = Regex.Matches(html, "((src)|(href))=[\"'](/.*?)[\"']");
+			HttpResponseMessage res = await TestApp.Client.GetAsync(page);
+			string html = await res.Content.ReadAsStringAsync();
+			MatchCollection matches = Regex.Matches(html, "((src)|(href))=[\"'](/.*?)[\"']");
 			imageCount += matches.Count;
 			foreach (Match match in matches) {
 				string link = match.Groups[4].Value;
