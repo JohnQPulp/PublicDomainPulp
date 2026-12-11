@@ -147,12 +147,12 @@ function autoCallback(counter) {
       nextPulp(true);
       autoCallback(counter);
     }
-  }, 100 + (40 + getVisibleText().length * 3) * Math.pow(10, 2 - autoplayDial / 100));
+  }, 100 + (200 - autoplayDial) * 9 + (40 + getVisibleText().length) * Math.pow(10, 2 - autoplayDial / 100));
 }
 function getVisibleText() {
   let str = htmlArr[pos];
-  if (!editorializing) str = str.replace(/<p class='e'>.*?<\/p>/, '');
-  return str.replace('<div>', "").replace('</div>', "");
+  if (!editorializing) str = str.replace(/<p class='e'>.*?<\/p>/g, '');
+  return str.replace(/<.*?>/g, "");
 }
 function setFontSize(fontNumber) {
   document.getElementById("app").style.setProperty('--vnFontSize', Math.floor(fontNumber / 100) + '.' + (Math.floor(fontNumber / 10) % 10) + (fontNumber % 10));
